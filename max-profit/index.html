@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Max Profit</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; padding: 2rem; background: #f4f4f4; }
+    h1 { margin-bottom: 1.5rem; font-size: 1.5rem; }
+    .row { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1.5rem; }
+    label { font-weight: 600; }
+    input { padding: 0.4rem 0.6rem; font-size: 1rem; width: 90px; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 0.4rem 1rem; font-size: 1rem; border: none; background: #222; color: #fff; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #444; }
+    .card { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 1.25rem; max-width: 400px; }
+    .earnings { font-size: 1.35rem; font-weight: 700; margin-bottom: 0.75rem; }
+    ul { list-style: none; }
+    li { padding: 0.25rem 0; border-bottom: 1px solid #eee; font-family: monospace; }
+    li:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <h1>Max Profit Problem</h1>
+  <div class="row">
+    <label for="n">Time Units (n):</label>
+    <input type="number" id="n" value="7" min="0">
+    <button onclick="compute()">Compute</button>
+  </div>
+  <div class="card" id="out"></div>
+
+  <script>
+    function solve(n) {
+      const dp = new Array(n + 1).fill(0);
+      for (let t = 1; t <= n; t++) {
+        if (t > 5) dp[t] = Math.max(dp[t], 1500 * (t - 5) + dp[t - 5]);
+        if (t > 4) dp[t] = Math.max(dp[t], 1000 * (t - 4) + dp[t - 4]);
+        if (t > 10) dp[t] = Math.max(dp[t], 2000 * (t - 10) + dp[t - 10]);
+      }
+
+      if (dp[n] === 0) return { max: 0, solutions: [{ t: 0, p: 0, c: 0 }] };
+
+      const seen = new Set();
+      const solutions = [];
+
+      function dfs(t, tc, pc, cc) {
+        if (dp[t] === 0) {
+          const key = `${tc},${pc},${cc}`;
+          if (!seen.has(key)) { seen.add(key); solutions.push({ t: tc, p: pc, c: cc }); }
+          return;
+        }
+        if (t > 5 && 1500 * (t - 5) + dp[t - 5] === dp[t]) dfs(t - 5, tc + 1, pc, cc);
+        if (t > 4 && 1000 * (t - 4) + dp[t - 4] === dp[t]) dfs(t - 4, tc, pc + 1, cc);
+        if (t > 10 && 2000 * (t - 10) + dp[t - 10] === dp[t]) dfs(t - 10, tc, pc, cc + 1);
+      }
+
+      dfs(n, 0, 0, 0);
+      return { max: dp[n], solutions };
+    }
+
+    function compute() {
+      const n = parseInt(document.getElementById('n').value);
+      const out = document.getElementById('out');
+      out.textContent = '';
+      if (isNaN(n) || n < 0) { out.textContent = 'Enter a valid number.'; return; }
+      const { max, solutions } = solve(n);
+
+      const e = document.createElement('div');
+      e.className = 'earnings';
+      e.textContent = `Earnings: $${max.toLocaleString()}`;
+      out.appendChild(e);
+
+      const ul = document.createElement('ul');
+      solutions.forEach((s, i) => {
+        const li = document.createElement('li');
+        li.textContent = `${i + 1}. T: ${s.t} P: ${s.p} C: ${s.c}`;
+        ul.appendChild(li);
+      });
+      out.appendChild(ul);
+    }
+
+    compute();
+  </script>
+</body>
+</html>
